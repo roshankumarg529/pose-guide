@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pose guide</title>
-<meta name="claude:search" content="A camera app that lays a see-through pose figure over the live camera so people can copy the pose and take the photo. Swipe through poses for her, him, couples and families, picked to suit spots in Prague, Dresden, Salzburg and Hallstatt. Full-screen camera with a shutter, self-timer and pose strip, like a pose-overlay photo app.">
+<meta name="claude:search" content="A camera app that lays a see-through line drawing of a pose over the live camera so people can copy it and take the photo. Each spot in Prague, Dresden, Salzburg and Hallstatt has its own poses for her, him and couples, and a photo of the spot can be shown behind the pose to preview the shot. Full-screen camera with a spot picker, shutter, self-timer and pose strip, like a pose-overlay photo app.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,29 +15,32 @@
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#000;color:#fff;font:15px/1.3 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid #ff6b4a;outline-offset:2px}
-#v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #ff6b4a;outline-offset:2px}
+#v,#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 #v.mirror{transform:scaleX(-1)}
-#ghost{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 66px);bottom:calc(env(safe-area-inset-bottom) + 214px);pointer-events:none}
-#ghost svg{width:100%;height:100%;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 4px #000a)}
-#ghost.flip svg{transform:scaleX(-1)}
-.top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 12px;display:flex;gap:8px;align-items:center;background:linear-gradient(#0009,#0000)}
-#spot{background:#0e4a5cdd;border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp{margin-right:auto}
-.ic{flex:none;width:44px;height:44px;border-radius:50%;background:#0007;border:0;display:grid;place-items:center;position:relative;padding:0}
+#ghost{position:fixed;left:4px;right:4px;top:calc(env(safe-area-inset-top) + 80px);bottom:calc(env(safe-area-inset-bottom) + 226px);pointer-events:none;display:flex;justify-content:center}
+#ghost img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 3px #000c)}
+#ghost.flip img{transform:scaleX(-1)}
+.top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 12px;display:flex;gap:8px;align-items:center;background:linear-gradient(#000a,#0000)}
+#spot{appearance:none;-webkit-appearance:none;margin-right:auto;max-width:58%;background:#0e4a5ce6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/12px;border:0;border-radius:999px;padding:0 34px 0 14px;height:44px;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{flex:none;width:44px;height:44px;border-radius:50%;background:#0008;border:0;display:grid;place-items:center;position:relative;padding:0}
 .ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic[aria-pressed=true]{background:#ff6b4a}
 .ic b{position:absolute;right:-2px;top:-2px;background:#ff6b4a;color:#1b0b06;border-radius:999px;font-size:12px;padding:1px 6px}
 .ic b:empty{display:none}
-.bot{position:fixed;left:0;right:0;bottom:0;padding:24px 0 calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0000,#000d 34%)}
-#cats{display:flex;justify-content:center;gap:4px;padding:0 8px 8px}
-#cats button{background:none;border:0;color:#fffb;font-weight:600;padding:8px 14px;border-radius:999px;min-height:40px}
+#credit{position:fixed;left:14px;top:calc(env(safe-area-inset-top) + 60px);font-size:12px;color:#fffc;text-shadow:0 1px 3px #000}
+.bot{position:fixed;left:0;right:0;bottom:0;padding:22px 0 calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0000,#000d 30%)}
+#name{text-align:center;font-weight:600;font-size:15px;min-height:1.3em;text-shadow:0 1px 4px #000}
+#cats{display:flex;justify-content:center;gap:4px;padding:6px 8px 8px}
+#cats button{background:none;border:0;color:#fffb;font-weight:600;padding:8px 16px;border-radius:999px;min-height:40px}
 #cats [aria-pressed=true]{color:#1b0b06;background:#ff6b4a}
 #strip{display:flex;gap:8px;overflow-x:auto;padding:2px 12px 12px;scrollbar-width:none}
 #strip::-webkit-scrollbar{display:none}
-#strip button{flex:none;width:58px;height:72px;border-radius:12px;background:#ffffff1f;border:2px solid transparent;padding:4px}
-#strip [aria-pressed=true]{border-color:#ff6b4a;background:#ff6b4a40}
-#strip svg{width:100%;height:100%;opacity:.95}
+#strip button{flex:none;width:58px;height:80px;border-radius:12px;background:#fff;border:3px solid transparent;padding:0;overflow:hidden;position:relative;opacity:.8}
+#strip button.here::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff6b4a}
+#strip [aria-pressed=true]{border-color:#ff6b4a;opacity:1}
+#strip img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px}
 #shot{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#ffffff40;padding:0;transition:transform .1s}
 #shot:active{transform:scale(.92)}
@@ -47,22 +50,24 @@ button:focus-visible{outline:3px solid #ff6b4a;outline-offset:2px}
 #cam{justify-self:end}
 #count{position:fixed;inset:0;display:grid;place-items:center;font:700 140px Outfit,sans-serif;pointer-events:none;text-shadow:0 2px 16px #000}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
-#msg{position:fixed;top:30%;left:0;right:0;text-align:center;padding:0 32px;color:#fffc}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <video id="v" playsinline muted autoplay></video>
-<p id="msg" hidden>Allow camera access to see poses on the camera.</p>
+<img id="bg" alt="" hidden>
 <div id="ghost"></div>
+<a id="credit" target="_blank" rel="noopener" hidden>Photo: Wikimedia Commons</a>
 <div class="top">
-  <div class="sp"><span id="spot" hidden></span></div>
+  <select id="spot" aria-label="Spot"></select>
+  <button class="ic" id="prev" aria-label="Show the spot photo behind the pose" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg></button>
   <button class="ic" id="tim" aria-label="Self-timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><b></b></button>
   <button class="ic" id="flip" aria-label="Mirror pose"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></button>
 </div>
 <div id="count"></div>
 <div id="flash"></div>
 <div class="bot">
+  <div id="name"></div>
   <nav id="cats" aria-label="Who is posing"></nav>
   <nav id="strip" aria-label="Poses"></nav>
   <div class="row">
@@ -73,112 +78,95 @@ button:focus-visible{outline:3px solid #ff6b4a;outline-offset:2px}
 </div>
 <script>
 {
+const NAMES={
+'h-lookback':'Look back','h-railing':'Railing daydream','h-steps':'Step sit','h-mug':'Warm mug','h-twirl':'Coat twirl','h-doorway':'Doorway lean','h-armsopen':'Open arms','h-beret':'Beret laugh','h-pier':'Pier sit','h-scarfwalk':'Scarf walk',
+'m-wall':'Wall lean','m-railing':'Railing gaze','m-walk':'Cuff walk','m-steps':'Step sit','m-view':'Back to the view','m-lamppost':'Lamppost lean','m-coffee':'Hot drink laugh','m-hero':'Hero stance','m-bench':'Bench lounge','m-collar':'Collar fix',
+'c-forehead':'Forehead touch','c-follow':'Follow me','c-backhug':'Back hug','c-spin':'The spin','c-cheekkiss':'Cheek kiss','c-steps':'Head on shoulder','c-scarf':'Shared scarf','c-arch':'Arch kiss','c-piggyback':'Piggyback','c-walk':'Whisper walk'};
+const ALL=Object.keys(NAMES);
+// [city, spot, lat, lon, photo, Commons file, poses picked for this spot (best first)]
 const SPOTS=[
-['Prague','Charles Bridge',50.0865,14.4114,'bridge water view street'],
-['Prague','Old Town Square',50.0875,14.4213,'square market street'],
-['Prague','Prague Castle',50.0903,14.4000,'square arch view stairs'],
-['Prague','Lennon Wall',50.0862,14.4069,'wall street water'],
-['Prague','Golden Lane',50.0921,14.4036,'street wall arch'],
-['Prague','Petřín & Strahov',50.0833,14.3950,'view garden stairs'],
-['Prague','Vltava riverside',50.0755,14.4140,'water street bridge'],
-['Dresden','Frauenkirche',51.0519,13.7416,'square arch street'],
-['Dresden','Zwinger',51.0530,13.7337,'arch garden stairs square'],
-['Dresden',"Brühl's Terrace",51.0532,13.7447,'view water stairs street'],
-['Dresden','Fürstenzug',51.0526,13.7389,'wall street'],
-['Dresden','Striezelmarkt',51.0503,13.7381,'market square'],
-['Dresden','Augustus Bridge',51.0550,13.7416,'bridge water view'],
-['Salzburg','Mirabell Gardens',47.8058,13.0418,'garden stairs view arch'],
-['Salzburg','Getreidegasse',47.7999,13.0431,'street arch'],
-['Salzburg','Hohensalzburg',47.7949,13.0476,'view arch stairs'],
-['Salzburg','Makartsteg',47.8017,13.0434,'bridge water view'],
-['Salzburg','Residenzplatz market',47.7983,13.0471,'market square arch'],
-['Salzburg','Kapuzinerberg',47.8020,13.0500,'view stairs garden'],
-['Hallstatt','Postcard viewpoint',47.5590,13.6455,'view water street'],
-['Hallstatt','Marktplatz',47.5622,13.6493,'square street market'],
-['Hallstatt','Lakeside',47.5600,13.6488,'water view street'],
-['Hallstatt','Skywalk',47.5631,13.6440,'view'],
-['Hallstatt','Lakefront church',47.5627,13.6497,'water arch stairs']
-].map(([c,n,la,lo,s])=>({c,n,la,lo,s:s.split(' ')}));
+['Prague','Charles Bridge',50.0865,14.4114,'charles-bridge','Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg','h-railing h-lookback h-scarfwalk m-railing m-walk m-lamppost c-backhug c-follow c-walk c-forehead'],
+['Prague','Old Town Square',50.0875,14.4213,'old-town-square','Prague_07-2016_View_from_Old_Town_Hall_Tower_img3.jpg','h-twirl h-mug h-beret m-coffee m-hero m-collar c-spin c-scarf c-cheekkiss c-piggyback'],
+['Prague','Prague Castle',50.0903,14.4000,'prague-castle','Karlův_most_Praha,_Staré_Město_20170810_007.jpg','h-steps h-armsopen h-lookback m-steps m-view m-hero c-steps c-backhug c-arch'],
+['Prague','Lennon Wall',50.0862,14.4069,'lennon-wall','Lennon_Wall,_August_2014.jpg','h-doorway h-beret h-scarfwalk m-wall m-collar m-coffee c-cheekkiss c-forehead c-piggyback'],
+['Prague','Golden Lane',50.0921,14.4036,'golden-lane','Prague_-_Zlata_ulicka.jpg','h-doorway h-lookback h-beret m-wall m-lamppost m-collar c-arch c-follow c-cheekkiss'],
+['Prague','Petřín & Strahov',50.0833,14.3950,'petrin','Petrin_Praha.jpg','h-armsopen h-steps h-railing m-view m-bench m-railing c-backhug c-steps c-walk'],
+['Prague','Vltava & Dancing House',50.0755,14.4140,'dancing-house','Tanzendes_Haus_2023.jpg','h-pier h-railing h-scarfwalk m-bench m-railing m-walk c-walk c-follow c-backhug'],
+['Dresden','Frauenkirche',51.0519,13.7416,'frauenkirche-dresden','100130_150006_Dresden_Frauenkirche_winter_blue_sky-2.jpg','h-twirl h-lookback h-beret m-hero m-walk m-collar c-spin c-walk c-cheekkiss'],
+['Dresden','Zwinger',51.0530,13.7337,'zwinger','2006-07-30_Zwinger_dresden2.jpg','h-steps h-doorway h-twirl m-steps m-hero m-wall c-arch c-spin c-steps'],
+['Dresden',"Brühl's Terrace",51.0532,13.7447,'bruhl','Brühlscheterrasse01.jpg','h-steps h-railing h-scarfwalk m-railing m-steps m-walk c-steps c-backhug c-walk'],
+['Dresden','Fürstenzug',51.0526,13.7389,'furstenzug','Dresden_Germany_Fürstenzug-01.jpg','h-lookback h-scarfwalk h-doorway m-wall m-walk m-collar c-walk c-follow c-forehead'],
+['Dresden','Striezelmarkt',51.0503,13.7381,'striezelmarkt','Striezelmarkt_2009_00950.jpg','h-mug h-beret h-twirl m-coffee m-collar m-lamppost c-scarf c-cheekkiss c-piggyback'],
+['Dresden','Augustus Bridge',51.0550,13.7416,'augustus-bridge','Aerial_photo_Dresden_Augustus_bridge_Augustusbrücke_from_Neustadt_left_to_city_right_across_river_Elbe_Foto_2008_Wolfgang_Pehlemann_Wiesbaden_IMG_0390.jpg','h-railing h-armsopen h-lookback m-railing m-view m-walk c-backhug c-follow c-forehead'],
+['Salzburg','Mirabell Gardens',47.8058,13.0418,'mirabell-palace','Palatul_Mirabell1.jpg','h-steps h-twirl h-armsopen m-steps m-bench m-hero c-spin c-steps c-arch'],
+['Salzburg','Getreidegasse',47.7999,13.0431,'getreidegasse','Getreidegasse_am_Nachmittag,_Salzburg.jpg','h-lookback h-scarfwalk h-doorway m-walk m-lamppost m-collar c-walk c-follow c-arch'],
+['Salzburg','Hohensalzburg Fortress',47.7949,13.0476,'hohensalzburg-fortress','Salzburg_-_Festung_Hohensalzburg.JPG','h-armsopen h-railing h-steps m-view m-railing m-hero c-backhug c-steps c-arch'],
+['Salzburg','Makartsteg bridge',47.8017,13.0434,'hohensalzburg-fortress','Salzburg_-_Festung_Hohensalzburg.JPG','h-railing h-lookback h-scarfwalk m-railing m-walk m-view c-backhug c-forehead c-follow'],
+['Salzburg','Residenzplatz market',47.7983,13.0471,'residenzplatz','Residenzplatz_in_Salzburg.jpg','h-mug h-twirl h-beret m-coffee m-hero m-collar c-scarf c-spin c-cheekkiss'],
+['Salzburg','Kapuzinerberg',47.8020,13.0500,'kapuzinerberg','Kapuzinerberg.jpg','h-armsopen h-steps h-railing m-view m-bench m-steps c-backhug c-steps c-walk'],
+['Hallstatt','Postcard viewpoint',47.5590,13.6455,'hallstatt','Hallstatt_-_Zentrum_.JPG','h-armsopen h-lookback h-railing m-view m-railing m-hero c-backhug c-follow c-forehead'],
+['Hallstatt','Marktplatz',47.5622,13.6493,'hallstatt','Hallstatt_-_Zentrum_.JPG','h-doorway h-twirl h-mug m-coffee m-lamppost m-wall c-cheekkiss c-scarf c-piggyback'],
+['Hallstatt','Lakeside',47.5600,13.6488,'hallstatt-lake','Hallstätter_See_20210918.jpg','h-pier h-scarfwalk h-lookback m-bench m-view m-walk c-walk c-backhug c-forehead'],
+['Hallstatt','Skywalk',47.5631,13.6440,'hallstatt-lake','Hallstätter_See_20210918.jpg','h-armsopen h-railing h-lookback m-view m-railing m-hero c-backhug c-forehead c-follow'],
+['Hallstatt','Lakefront church',47.5627,13.6497,'hallstatt','Hallstatt_-_Zentrum_.JPG','h-pier h-steps h-lookback m-bench m-steps m-wall c-steps c-arch c-walk']
+].map(([c,n,la,lo,img,file,p],k)=>({k,c,n,la,lo,img,file,p:p.split(' ')}));
+const CATS={h:'Her',m:'Him',c:'Couple'};
+console.assert(SPOTS.every(s=>s.p.every(id=>NAMES[id])),'every spot pose exists');
 
-// Figure joints in a 100x200 box, facing the camera. h=head n=neck, l/r = left/right on screen; s shoulder, e elbow, w wrist, h hip, k knee, a ankle.
-const B={h:[50,18],n:[50,34],ls:[36,40],rs:[64,40],le:[32,72],re:[68,72],lw:[30,100],rw:[70,100],lh:[41,104],rh:[59,104],lk:[40,148],rk:[60,148],la:[40,190],ra:[60,190]};
-const SIT={h:[50,52],n:[50,68],ls:[37,74],rs:[63,74],le:[32,108],re:[68,108],lw:[40,142],rw:[60,142],lh:[42,136],rh:[58,136],lk:[36,150],rk:[64,150],la:[36,192],ra:[64,192]};
-const F=(o,dx=0,s=1,g='m',dy=0)=>({g,s,j:Object.fromEntries(Object.entries({...B,...o}).map(([k,[x,y]])=>[k,[x*s+dx,y*s+200*(1-s)+dy]]))});
-const W=(o,dx,s=.92,dy)=>F(o,dx,s,'f',dy);
-
-const P=[
-['her','Look back',[],[W({h:[46,18],re:[78,26],rw:[58,12],lk:[44,146],la:[48,190],rk:[58,150],ra:[66,186]},0,1)]],
-['her','Hands on hat',[],[W({le:[22,26],lw:[42,8],re:[78,26],rw:[58,8],lh:[41,102],rh:[59,106],rk:[56,148],ra:[50,190]},0,1)]],
-['her','Railing daydream',['bridge','view','water'],[W({h:[66,28],n:[60,42],ls:[52,46],rs:[64,50],le:[70,74],lw:[66,40],re:[80,70],rw:[94,70],lh:[44,104],rh:[54,106],lk:[42,148],rk:[56,148],la:[40,190],ra:[60,190]},0,1)]],
-['her','Coat swish',['street','square'],[W({le:[18,76],lw:[8,104],re:[82,76],rw:[92,104],lk:[50,148],la:[58,190],rk:[62,146],ra:[66,190]},0,1)]],
-['her','Warm mug',['market'],[W({h:[47,19],le:[34,74],lw:[46,52],re:[66,74],rw:[54,52],lk:[46,148],la:[56,188],rk:[58,148],ra:[50,190]},0,1)]],
-['her','Step sit',['stairs'],[W({h:[44,52],n:[46,68],ls:[40,72],rs:[52,74],le:[30,100],lw:[26,128],re:[60,100],rw:[70,118],lh:[42,134],rh:[50,136],lk:[74,124],rk:[78,120],la:[72,170],ra:[80,170]},0,1)]],
-['her','Wall lean',['wall','street','arch'],[W({h:[48,18],le:[28,74],lw:[38,100],re:[72,74],rw:[62,100],rk:[66,132],ra:[56,160]},0,1)]],
-['her','Open arms',['view','water'],[W({le:[18,30],lw:[2,14],re:[82,30],rw:[98,14]},0,1)]],
-['him','Pocket lean',['street','wall'],[F({h:[44,18],n:[46,34],ls:[32,41],rs:[60,42],le:[27,72],lw:[36,98],re:[66,74],rw:[58,98],lh:[40,104],rh:[58,106],lk:[46,148],rk:[56,148],la:[58,190],ra:[46,190]})]],
-['him','Collar fix',[],[F({h:[50,20],le:[26,66],lw:[44,42],re:[74,66],rw:[56,42],lk:[38,148],rk:[62,148],la:[36,190],ra:[64,190]})]],
-['him','City stride',['street','square','bridge'],[F({le:[30,70],lw:[40,94],re:[70,74],rw:[62,100],lk:[42,146],la:[34,188],rk:[60,150],ra:[68,190]})]],
-['him','Wide sit',['stairs'],[F({h:[50,54],n:[50,70],ls:[37,76],rs:[63,76],lh:[41,134],rh:[59,134],lk:[26,120],rk:[74,120],la:[28,180],ra:[72,180],le:[28,112],re:[72,112],lw:[46,122],rw:[54,122]})]],
-['him','Watch check',[],[F({le:[34,70],lw:[58,66],re:[64,72],rw:[54,62],rk:[58,146],ra:[54,190]})]],
-['him','Hero stance',['square','arch','view'],[F({h:[52,17],le:[28,74],lw:[36,100],re:[70,72],rw:[72,100],lk:[34,148],rk:[66,148],la:[30,190],ra:[70,190]})]],
-['couple','Forehead touch',[],[W({h:[70,22],n:[62,36],ls:[50,42],rs:[72,44],le:[52,72],lw:[80,58],re:[84,68],rw:[92,56]},26),F({h:[30,18],n:[38,34],ls:[26,42],rs:[52,40],le:[14,72],lw:[4,98],re:[62,72],rw:[60,100]},80)]],
-['couple','Hand in hand',['street','bridge','square'],[W({h:[54,18],re:[76,72],rw:[90,96],lk:[44,146],la:[38,188],rk:[60,150],ra:[66,190]},18),F({h:[46,18],le:[22,72],lw:[14,100],lk:[42,148],la:[36,190],rk:[58,150],ra:[64,188]},86)]],
-['couple','Back hug',['view','water','bridge'],[F({h:[38,16],n:[46,32],le:[26,66],lw:[52,90],re:[74,66],rw:[56,88]},30),W({h:[54,22],le:[32,74],lw:[40,98],re:[68,74],rw:[58,96]},34)]],
-['couple','The spin',['square','garden','market'],[W({re:[72,12],rw:[70,-14],le:[18,70],lw:[8,90],lk:[50,148],la:[58,190],rk:[64,146],ra:[70,186]},24),F({re:[50,20],rw:[24,-2],le:[30,72],lw:[32,100]},72)]],
-['couple','Cheek kiss',[],[W({h:[52,18],re:[76,64],rw:[94,58]},24),F({h:[34,20],n:[42,34],ls:[30,42],rs:[56,40],le:[30,58],lw:[8,46],re:[62,72],rw:[60,100]},64)]],
-['couple','Head on shoulder',['stairs','water','garden'],[W({...SIT,h:[62,58],n:[56,72]},34),F({...SIT,le:[22,100],lw:[6,92]},70)]],
-['family','Close cluster',[],[F({},48,1,'m',-8),W({},96,1,-6),W({h:[54,19],re:[74,62],rw:[88,46]},4,.94),F({h:[46,19],le:[26,62],lw:[12,46]},140,.96)]],
-['family','Arm in arm',['street','bridge','square'],[0,52,104,156].map((d,k)=>F({le:[24,70],lw:[34,94],re:[76,70],rw:[66,94]},d,k%2?.94:1,k%2?'f':'m'))],
-['family','On the stairs',['stairs'],[0,50,100,150].map((d,k)=>F({},d,k%2?.94:1,k%2?'f':'m',-k*18))],
-['family','Sit & stand',['garden','square','water','stairs'],[F({},40,1,'m',-30),W({},100,.96,-30),W(SIT,10,.95),F(SIT,130,.95)]],
-['family','Facing the view',['view','water'],[0,46,92,138].map((d,k)=>F({...(k?{le:[26,44],lw:[4,40]}:{}),...(k<3?{re:[74,44],rw:[96,40]}:{})},d,k%2?.94:1,k%2?'f':'m'))]
-];
-const CATS={her:'Her',him:'Him',couple:'Couple',family:'Family'};
-
-function fig({j,s,g}){
-  const L=(a,b,w)=>`<line x1="${j[a][0]}" y1="${j[a][1]}" x2="${j[b][0]}" y2="${j[b][1]}" stroke-width="${w*s}"/>`,[hx,hy]=j.h;
-  const mid=(a,b,dx)=>[(j[a][0]+j[b][0])/2+dx*s,(j[a][1]+j[b][1])/2];
-  // long coat for her, only when standing (knees well below hips)
-  const coat=g==='f'&&j.lk[1]-j.lh[1]>25*s?`<polygon points="${[[j.lh[0]-3*s,j.lh[1]-4*s],[j.rh[0]+3*s,j.rh[1]-4*s],[j.rh[0]+(j.rk[0]-j.rh[0])*.7+7*s,j.rh[1]+(j.rk[1]-j.rh[1])*.7],[j.lh[0]+(j.lk[0]-j.lh[0])*.7-7*s,j.lh[1]+(j.lk[1]-j.lh[1])*.7]].join(' ')}" stroke-width="${6*s}"/>`:'';
-  return (g==='f'?`<ellipse cx="${hx}" cy="${hy+9*s}" rx="${13*s}" ry="${17*s}"/>`:'')+coat+
-    `<polygon points="${[j.ls,j.rs,mid('rs','rh',-4),j.rh,j.lh,mid('ls','lh',4)].join(' ')}" stroke-width="${8*s}"/>`+
-    L('h','n',9)+L('ls','le',10)+L('le','lw',8)+L('rs','re',10)+L('re','rw',8)+L('lh','lk',14)+L('lk','la',11)+L('rh','rk',14)+L('rk','ra',11)+
-    `<circle cx="${hx}" cy="${hy}" r="${12*s}"/>`;
-}
-// big = the camera overlay: crisp white outline + faint fill so faces stay visible; thumbnails stay solid
-const OUT='<defs><filter id="o"><feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="e"/><feFlood flood-color="#fff"/><feComposite in2="e" operator="in" result="line"/><feFlood flood-color="#fff" flood-opacity=".16"/><feComposite in2="SourceAlpha" operator="in" result="fill"/><feMerge><feMergeNode in="fill"/><feMergeNode in="line"/></feMerge></filter></defs>';
-function svg(p,big){
-  const pts=p[3].flatMap(f=>Object.values(f.j)),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);
-  const x0=Math.min(...xs)-16,y0=Math.min(...ys)-16,w=Math.max(...xs)+16-x0,h=Math.max(...ys)+10-y0;
-  return `<svg viewBox="${x0} ${y0} ${w} ${h}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${big?OUT:''}<g ${big?'filter="url(#o)"':''} fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">${p[3].map(fig).join('')}</g></svg>`;
-}
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const nearest=(la,lo)=>SPOTS.map(s=>({s,d:km(la,lo,s.la,s.lo)})).sort((a,b)=>a.d-b.d)[0];
 console.assert(nearest(50.0866,14.4112).s.n==='Charles Bridge'&&nearest(47.562,13.649).s.c==='Hallstatt','nearest() self-check');
-console.assert(P.every(p=>p[3].every(f=>Object.values(f.j).every(q=>q.every(Number.isFinite)))),'pose data self-check');
 
 const $=id=>document.getElementById(id),v=$('v');
-let cat='couple',list=[],i=0,spot=null,facing='environment',stream=null,timer=0,busy=false,shots=[];
-// poses made for this spot first, then "works anywhere", then the rest
-const rank=p=>!spot?0:p[2].some(t=>spot.s.includes(t))?0:p[2].length?2:1;
+let cat='c',spot=SPOTS[0],list=[],i=0,facing='environment',stream=null,timer=0,busy=false,shots=[],preview=false,camOk=false;
+const lines=new Map();
 
+// Turn a black-on-white drawing into white see-through lines.
+async function lineArt(id){
+  if(lines.has(id))return lines.get(id);
+  const p=(async()=>{
+    const im=new Image();im.src=`p/${id}.jpg`;await im.decode();
+    const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+    const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+    for(let k=0;k<a.length;k+=4){const l=(a[k]+a[k+1]+a[k+2])/3;a[k]=a[k+1]=a[k+2]=255;a[k+3]=l<215?Math.min(255,(215-l)*2.2):0}
+    x.putImageData(d,0,0);
+    return new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),'image/png'));
+  })();
+  lines.set(id,p);return p;
+}
 function render(){
   $('cats').innerHTML=Object.entries(CATS).map(([k,t])=>`<button aria-pressed="${k===cat}" data-k="${k}">${t}</button>`).join('');
-  list=P.filter(p=>p[0]===cat).sort((a,b)=>rank(a)-rank(b));
-  $('strip').innerHTML=list.map((p,k)=>`<button data-i="${k}" aria-label="${p[1]}">${svg(p)}</button>`).join('');
+  const mine=spot.p.filter(id=>id[0]===cat);
+  list=[...mine,...ALL.filter(id=>id[0]===cat&&!mine.includes(id))];
+  $('strip').innerHTML=list.map((id,k)=>`<button data-i="${k}" class="${mine.includes(id)?'here':''}" aria-label="${NAMES[id]}"><img src="p/${id}.jpg" alt="" loading="lazy"></button>`).join('');
   i=0;show();
 }
-function show(){
-  i=(i+list.length)%list.length;
-  $('ghost').innerHTML=svg(list[i],1);
+async function show(){
+  i=(i+list.length)%list.length;const id=list[i];
+  $('name').textContent=NAMES[id];
   [...$('strip').children].forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);if(k===i)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+  try{const u=await lineArt(id);if(list[i]===id)$('ghost').innerHTML=`<img src="${u}" alt="">`}catch(e){}
+}
+function setSpot(s){
+  spot=s;$('spot').value=s.k;
+  $('bg').src=`bg/${s.img}.jpg`;
+  $('credit').href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(s.file);
+  try{localStorage.setItem('spot',s.k)}catch(e){}
+  render();
+}
+function setPreview(on){
+  preview=on||!camOk;
+  $('bg').hidden=$('credit').hidden=!preview;
+  $('prev').setAttribute('aria-pressed',preview);
 }
 async function cam(){
   try{
     stream?.getTracks().forEach(t=>t.stop());
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}},audio:false});
-    v.srcObject=stream;v.classList.toggle('mirror',facing==='user');$('msg').hidden=true;await v.play();
-  }catch(e){$('msg').hidden=false}
+    v.srcObject=stream;v.classList.toggle('mirror',facing==='user');await v.play();camOk=true;
+  }catch(e){camOk=false}
+  setPreview(preview);
 }
 function snap(){
   const w=v.videoWidth,h=v.videoHeight;if(!w)return;
@@ -187,10 +175,11 @@ function snap(){
   c.width=Math.round(cw);c.height=Math.round(ch);
   c.getContext('2d').drawImage(v,(w-cw)/2,(h-ch)/2,cw,ch,0,0,c.width,c.height);
   $('flash').style.transition='none';$('flash').style.opacity=.8;requestAnimationFrame(()=>{$('flash').style.transition='';$('flash').style.opacity=0});
-  c.toBlob(b=>{if(!b)return;shots.push(new File([b],`pose-${Date.now()}.jpg`,{type:'image/jpeg'}));const u=URL.createObjectURL(b);$('last').style.backgroundImage=`url(${u})`;$('last').firstChild.textContent=shots.length},'image/jpeg',.92);
+  c.toBlob(b=>{if(!b)return;shots.push(new File([b],`pose-${Date.now()}.jpg`,{type:'image/jpeg'}));$('last').style.backgroundImage=`url(${URL.createObjectURL(b)})`;$('last').firstChild.textContent=shots.length},'image/jpeg',.92);
 }
 $('shot').onclick=()=>{
-  if(busy)return;if(!timer)return snap();
+  if(preview&&camOk)return setPreview(false); // first tap leaves preview, back to the camera
+  if(busy||!camOk)return;if(!timer)return snap();
   busy=true;let n=timer;$('count').textContent=n;
   const t=setInterval(()=>{if(--n){$('count').textContent=n}else{clearInterval(t);$('count').textContent='';busy=false;snap()}},1000);
 };
@@ -201,6 +190,9 @@ $('last').onclick=async()=>{
   }catch(e){if(e.name==='AbortError')return}
   shots.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()});shots=[];$('last').firstChild.textContent='';
 };
+$('spot').innerHTML=[...new Set(SPOTS.map(s=>s.c))].map(c=>`<optgroup label="${c}">${SPOTS.filter(s=>s.c===c).map(s=>`<option value="${s.k}">${s.n}</option>`).join('')}</optgroup>`).join('');
+$('spot').onchange=e=>setSpot(SPOTS[+e.target.value]);
+$('prev').onclick=()=>setPreview(!preview);
 $('cats').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){cat=k;render()}};
 $('strip').onclick=e=>{const b=e.target.closest('button');if(b){i=+b.dataset.i;show()}};
 $('flip').onclick=()=>$('ghost').classList.toggle('flip');
@@ -209,14 +201,14 @@ $('cam').onclick=()=>{facing=facing==='user'?'environment':'user';cam()};
 let sx=null;
 addEventListener('touchstart',e=>{sx=e.target.closest('.bot,.top')?null:e.touches[0].clientX},{passive:true});
 addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50){i+=dx<0?1:-1;show()}sx=null});
-addEventListener('keydown',e=>{if(e.key==='ArrowRight'){i++;show()}if(e.key==='ArrowLeft'){i--;show()}if(e.key===' '){e.preventDefault();$('shot').click()}});
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'){i++;show()}if(e.key==='ArrowLeft'){i--;show()}});
 
-render();cam();
-navigator.geolocation?.getCurrentPosition(p=>{
-  const n=nearest(p.coords.latitude,p.coords.longitude);
-  if(n.d<25){spot=n.s;$('spot').textContent=n.s.n;$('spot').hidden=false;render()}
-},()=>{},{timeout:10000});
+let saved=null;try{saved=SPOTS[+localStorage.getItem('spot')]}catch(e){}
+setSpot(saved||SPOTS[0]);cam();
+navigator.geolocation?.getCurrentPosition(p=>{const n=nearest(p.coords.latitude,p.coords.longitude);if(n.d<25)setSpot(n.s)},()=>{},{timeout:10000,enableHighAccuracy:true});
 try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch(e){}
+// warm the offline cache with every drawing
+setTimeout(()=>ALL.forEach(id=>fetch(`p/${id}.jpg`).catch(()=>{})),3000);
 }
 </script>
 </body>
